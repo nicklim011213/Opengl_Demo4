@@ -22,7 +22,7 @@ namespace AppEntry
             ModelLoading.MakeReady();
             GeometryStorage.MakeReady();
 
-            ModelLoading.LoadModel("C:\\Users\\nlimb\\Desktop\\Projects\\Graphics\\OpenTK_Demo_1\\Model\\Sample_Models\\Models\\Sponza\\glTF\\Sponza.gltf");
+            ModelLoading.LoadModel("YOUR MODEL HERE");
             ShaderLoading.AddShaders(Path.Combine("Shaders", "VertexShader.glsl"), Path.Combine("Shaders", "FragmentShader.glsl"));
 
             LightingManager.MakeReady();
