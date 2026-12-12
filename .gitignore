@@ -424,9 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
-<<<<<<< HEAD
-=======
 
 #Models
-/Model/Sample_Models
->>>>>>> master
+/Actors/Sample_Models

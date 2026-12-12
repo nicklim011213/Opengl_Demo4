@@ -26,13 +26,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="ResourcePools\TexturePool.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
 	  <None Update="Shaders\**\*">
 	  <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </None>
   </ItemGroup>
 
 	<ItemGroup>
-		<None Update="Model\Sample_Models\**\*">
+		<None Update="Actors\Sample_Models\**\*">
 			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</None>
 	</ItemGroup>

@@ -1,42 +1,26 @@
-﻿using OpenTK_Demo_1.Model;
-using OpenTK_Demo_1.Rendering;
-using OpenTK_Demo_1.Shaders;
+﻿using OpenTK_Demo_1.Shaders;
+using OpenTK_Demo_1.Camera;
 using Microsoft.Extensions.Configuration;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK_Demo_1.Util;
-using OpenTK_Demo_1.Lighting;
+using OpenTK.Windowing.GraphicsLibraryFramework;
+using OpenTK_Demo_1.Stage;
+using OpenTK_Demo_1.Actors;
+using OpenTK_Demo_1.Util.Structs;
+using Vector3 = System.Numerics.Vector3;
+using OpenTK_Demo_1.ResourcePools;
 
 namespace AppEntry
 {
     public class App : GameWindow
     {
+        public Stage SetStage;
         public static int Main()
         {
             App Application = new();
-
-            Debug.EnableGLDebug();
-
-            ModelLoading.MakeReady();
-            GeometryStorage.MakeReady();
-
-            ModelLoading.LoadModel("YOUR MODEL HERE");
-            ShaderLoading.AddShaders(Path.Combine("Shaders", "VertexShader.glsl"), Path.Combine("Shaders", "FragmentShader.glsl"));
-
-            LightingManager.MakeReady();
-            LightingManager.AddLight(new System.Numerics.Vector3(0, 4, 0), new System.Numerics.Vector3(1, 1, 1), 10, 1);
-            LightingManager.UploadLights();
-
-            Console.WriteLine(GL.GetString(StringName.Vendor));
-            Console.WriteLine(GL.GetString(StringName.Renderer));
-            Console.WriteLine(GL.GetString(StringName.Version));
-
-            GL.Enable(EnableCap.DepthTest);
-            GL.DepthFunc(DepthFunction.Less);
-            GL.Enable(EnableCap.FramebufferSrgb);
-
             Application.Run();
 
             return 0;
@@ -57,12 +41,33 @@ namespace AppEntry
                 Title = Config["Title"],
                 APIVersion = new Version(4, 6),
                 Flags = ContextFlags.Debug,
+                NumberOfSamples = 4,
             };
         }
 
         protected override void OnLoad()
         {
             base.OnLoad();
+
+            GeometryPool.Setup();
+            GeometryPool.AddActor(new Actor("C:\\Users\\nlimb\\Desktop\\Projects\\Graphics\\OpenTK_Demo_1\\bin\\Debug\\net8.0\\Actors\\Sample_Models\\Models\\Sponza\\glTF\\Sponza.gltf"));
+
+            SetStage = new Stage();
+            SetStage.StageCameras.Add(new ViewCamera());
+            SetStage.ActiveCamera = 0;
+            SetStage.LightingManager.Add(new Light(new Vector3(0, 2, 0), new Vector3(1, 1, 1), 5, 5));
+
+            Debug.EnableGLDebug();
+            ShaderLoading.AddShaders(Path.Combine("Shaders", "VertexShader.glsl"), Path.Combine("Shaders", "FragmentShader.glsl"));
+
+            Console.WriteLine(GL.GetString(StringName.Vendor));
+            Console.WriteLine(GL.GetString(StringName.Renderer));
+            Console.WriteLine(GL.GetString(StringName.Version));
+
+            GL.Enable(EnableCap.Multisample);
+            GL.Enable(EnableCap.DepthTest);
+            GL.DepthFunc(DepthFunction.Less);
+            GL.Enable(EnableCap.FramebufferSrgb);
 
             GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         }
@@ -72,8 +77,7 @@ namespace AppEntry
             base.OnRenderFrame(e);
 
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
-
-            RenderState.Draw();
+            SetStage.Render();
 
             SwapBuffers();
         }
@@ -82,6 +86,19 @@ namespace AppEntry
         {
             base.OnFramebufferResize(e);
             GL.Viewport(0,0, e.Width, e.Height);
+        }
+
+        protected override void OnUpdateFrame(FrameEventArgs args)
+        {
+            base.OnUpdateFrame(args);
+            if (!IsFocused)
+            {
+                return;
+            }
+            KeyboardState input = KeyboardState;
+            MouseState mouse = MouseState;  
+            double DTime = args.Time;
+            SetStage.StageCameras[SetStage.ActiveCamera].CheckInputs(mouse, input, DTime);
         }
     }
 }

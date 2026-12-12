@@ -92,6 +92,11 @@ void main()
 	// Alpha (Diffuse)
 	float Alpha = FullDiffuse.a;
 
+	if (Alpha < 0.2)
+	{
+		discard;
+	}
+
 	// F0 
 	vec3 F0 = vec3(0.04);
 	F0 = mix(F0, Diffuse, Metallic);
@@ -135,5 +140,5 @@ void main()
 	vec3 Color = ambient + Lo;
 
     FragColor = vec4(Color, Alpha);
-	//FragColor = vec4(bUV.xy, 0.0, 1.0);
+	//FragColor = vec4(vec2(bUV), 0.0, 1.0);
 }

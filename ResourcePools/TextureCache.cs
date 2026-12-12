@@ -6,12 +6,12 @@ using TextureWrapMode = OpenTK.Graphics.OpenGL4.TextureWrapMode;
 
 namespace OpenTK_Demo_1.Texture
 {
-    public static class TextureLoading
+    public static class TextureCache
     {
-        public static Dictionary<string, Textures> TextureCache = new Dictionary<string, Textures>();
+        public static Dictionary<string, Textures> TextureLookup = new Dictionary<string, Textures>();
         public static Textures MakeTexture(string CompKey, Material mat, string ModelPath)
         {
-            if (TextureCache.TryGetValue(CompKey, out var textures))
+            if (TextureLookup.TryGetValue(CompKey, out var textures))
             {
                 return textures;
             }
@@ -22,7 +22,7 @@ namespace OpenTK_Demo_1.Texture
                 var MetalicHandle = CreateTextureFromType(TextureType.Metalness, mat, ModelPath);
                 var RoughnessHandle = CreateTextureFromType(TextureType.Roughness, mat, ModelPath);
                 var TextureEntry = new Textures {DiffuseHandle = DiffuseHandle, NormalHandle = NormalHandle, MetallicHandle = MetalicHandle, RoughnessHandle = RoughnessHandle};
-                TextureCache.Add(CompKey, TextureEntry);
+                TextureLookup.Add(CompKey, TextureEntry);
                 return TextureEntry;
             }
         }
@@ -63,8 +63,8 @@ namespace OpenTK_Demo_1.Texture
             }
             else if (textureType == TextureType.Roughness || textureType == TextureType.Metalness)
             {
-                Format = SizedInternalFormat.Rgb8;
-                PFormat = PixelFormat.Rgb;
+                Format = SizedInternalFormat.Rgba8;
+                PFormat = PixelFormat.Rgba;
             }
 
             GL.TextureStorage2D(TextureHandle, levels, Format, TextureResult.Width, TextureResult.Height);
